@@ -70,10 +70,16 @@ namespace unc::robotics::nigh::metric {
         }
 
         Distance distance(const Type& a, const Type& b) const {
-            impl::LPSum<p, Distance> sum(a[0] - b[0]);
-            for (std::size_t i=1 ; i<n ; ++i)
-                sum += a[i] - b[i];
-            return sum;
+            if constexpr (p == 2 && (std::is_same_v<S, float> || std::is_same_v<S, double>)) {
+                return impl::l2Distance(a.data(), b.data(), n);
+            } else if constexpr (p == 1 && (std::is_same_v<S, float> || std::is_same_v<S, double>)) {
+                return impl::l1Distance(a.data(), b.data(), n);
+            } else {
+                impl::LPSum<p, Distance> sum(a[0] - b[0]);
+                for (std::size_t i=1 ; i<n ; ++i)
+                    sum += a[i] - b[i];
+                return sum;
+            }
         }
     };
 }
